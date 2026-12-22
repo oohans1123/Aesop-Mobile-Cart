@@ -79,9 +79,9 @@ function renderSearch(){const q=document.getElementById("search").value.trim().t
 function findProduct(v){v=String(v||"").trim();return products.find(p=>p.ean===v||p.code.toLowerCase()===v.toLowerCase())}
 async function startScanner(){
 
-  if(!window.ZXing){
+  if(!window.Html5Qrcode){
 
-    setStatus("ZXing 載入失敗，請確認網路後重新整理。",true);
+    setStatus("掃描程式載入失敗，請確認網路後重新整理。",true);
 
     return;
 
@@ -91,88 +91,67 @@ async function startScanner(){
 
   document.getElementById("startScan").disabled=true;
 
-  setStatus("正在啟動相機……");
+  setStatus("正在啟動相機，請允許 Safari 使用相機……");
 
   try{
 
- const hints=new Map();
+    const formats=[
 
-hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+      Html5QrcodeSupportedFormats.EAN_13,
 
-hints.set(
+      Html5QrcodeSupportedFormats.EAN_8,
 
-  ZXing.DecodeHintType.POSSIBLE_FORMATS,
+      Html5QrcodeSupportedFormats.UPC_A,
 
-  [
+      Html5QrcodeSupportedFormats.UPC_E,
 
-    ZXing.BarcodeFormat.EAN_13,
+      Html5QrcodeSupportedFormats.CODE_128,
 
-    ZXing.BarcodeFormat.EAN_8,
+      Html5QrcodeSupportedFormats.CODE_39,
 
-    ZXing.BarcodeFormat.UPC_A,
+      Html5QrcodeSupportedFormats.ITF
 
-    ZXing.BarcodeFormat.UPC_E,
+    ];
 
-    ZXing.BarcodeFormat.CODE_128,
+    scanner=new Html5Qrcode("reader",{
 
-    ZXing.BarcodeFormat.CODE_39,
+      formatsToSupport:formats,
 
-    ZXing.BarcodeFormat.ITF
+      verbose:false
 
-  ]
+    });
 
-);
-    const reader=document.getElementById("reader");
+    await scanner.start(
 
-    reader.innerHTML="";
+      {facingMode:"environment"},
 
-    const video=document.createElement("video");
+      {fps:12,aspectRatio:1.0},
 
-    video.setAttribute("playsinline","true");
+      decodedText=>{
 
-    video.style.width="100%";
+        const now=Date.now();
 
-    video.style.display="block";
+        if(decodedText===lastValue&&now-lastAt<1800)return;
 
-    reader.appendChild(video);
+        lastValue=decodedText;
 
-    const codeReader=new ZXing.BrowserMultiFormatReader(hints);
+        lastAt=now;
 
-    scanner=await codeReader.decodeFromVideoDevice(
+        const p=findProduct(decodedText);
 
-      undefined,
+        if(p){
 
-      video,
+          addToCart(p);
 
-      (result,error)=>{
+        }else{
 
-        if(result){
-
-          const decodedText=result.getText();
-
-          const now=Date.now();
-
-          if(decodedText===lastValue&&now-lastAt<2500)return;
-
-          lastValue=decodedText;
-
-          lastAt=now;
-
-          const p=findProduct(decodedText);
-
-          if(p){
-
-            addToCart(p);
-
-          }else{
-
-            setStatus("已讀取條碼："+decodedText+"，但商品資料庫沒有這筆商品。",true);
-
-          }
+          setStatus("已讀取條碼："+decodedText+"，但商品資料庫沒有這筆商品。",true);
 
         }
 
-      }
+      },
+
+      ()=>{}
 
     );
 
@@ -180,13 +159,13 @@ hints.set(
 
     document.getElementById("stopScan").disabled=false;
 
-    setStatus("相機已啟動，請將條碼放在水平輔助線附近。");
+    setStatus("相機已啟動，請將商品 EAN 條碼對準鏡頭。");
 
   }catch(e){
 
     document.getElementById("startScan").disabled=false;
 
-    setStatus("無法啟動掃描："+(e.message||String(e)),true);
+    setStatus("無法啟動掃描："+(e.message||String(e))+"。請確認 Safari 相機權限及網路。",true);
 
   }
 
@@ -194,9 +173,11 @@ hints.set(
 
 async function stopScanner(){
 
-  if(scanner){
+  if(scanner&&scanning){
 
-    try{scanner.stop()}catch(e){}
+    try{await scanner.stop()}catch(e){}
+
+    try{await scanner.clear()}catch(e){}
 
   }
 
