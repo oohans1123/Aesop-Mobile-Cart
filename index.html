@@ -18,7 +18,17 @@ button{border:0;padding:13px 15px;font-size:14px;cursor:pointer}button:disabled{
 .primary{background:var(--green);color:white}.secondary{background:#e8e5dc;color:var(--ink)}.danger{background:#f1e5e1;color:var(--red)}.full{width:100%;margin-top:10px}
 #reader{width:100%;margin-top:12px;overflow:hidden;position:relative}
 
-#reader video{object-fit:cover}
+#reader video{
+
+  width:100% !important;
+
+  height:auto !important;
+
+  display:block;
+
+  object-fit:cover;
+
+}
 
 #reader::after{content:"";position:absolute;top:50%;left:10%;width:80%;height:1px;background:rgba(255,255,255,.85);z-index:10;pointer-events:none;box-shadow:0 0 3px rgba(0,0,0,.5)}.status{font-size:13px;line-height:1.5;padding:10px 12px;background:#eeece4;margin-top:12px;min-height:40px}.status.error{background:#f4e8e4;color:var(--red)}
 .product,.cart-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.product-name,.cart-name{font-size:14px;line-height:1.5}.product-meta,.cart-sub{font-size:11px;color:var(--muted);margin-top:4px}.price{white-space:nowrap;font-size:14px}
