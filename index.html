@@ -3,186 +3,174 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mobile Cart</title>
+<title>Mobile Cart 0.2</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#eee9df;color:#34382f;
- font-family:Arial,"Noto Sans TC",sans-serif;
- padding:25px 20px;
-}
-header{padding:20px 0 30px;border-bottom:1px solid #aaa}
-h1{font-family:Georgia,serif;font-size:32px;font-weight:400}
-.subtitle{font-size:12px;letter-spacing:3px;color:#777}
-h2{font-size:17px;font-weight:500;margin-top:30px}
-button{
- border:0;padding:14px 18px;background:#555b49;
- color:white;font-size:15px;border-radius:3px;
-}
-input{
- padding:14px;width:100%;border:1px solid #bbb;
- background:#f8f6f1;font-size:16px;margin:8px 0;
-}
-.product,.cart-item{
- display:flex;justify-content:space-between;
- align-items:center;padding:16px 0;
- border-bottom:1px solid #ccc;
-}
-.product small{display:block;color:#777;margin-top:5px}
-.price{font-size:15px}
-.qty button{padding:7px 12px;margin:0 5px}
-.total{
- margin-top:25px;padding:20px 0;
- border-top:2px solid #555;
- display:flex;justify-content:space-between;
- font-size:20px;
-}
-.main-btn{width:100%;margin-top:20px}
-#reader{width:100%;margin-top:15px}
-#qrcode{display:flex;justify-content:center;margin:25px}
+body{margin:0;background:#eee9df;color:#34382f;font-family:Arial,"Noto Sans TC",sans-serif;padding:22px 18px;max-width:680px;margin:auto}
+header{padding:18px 0 26px;border-bottom:1px solid #aaa}
+h1{font-family:Georgia,serif;font-size:32px;font-weight:400;margin:14px 0}
+.subtitle{font-size:11px;letter-spacing:2.5px;color:#777}
+h2{font-size:16px;font-weight:500;margin-top:27px}
+button{border:0;padding:13px 16px;background:#555b49;color:white;font-size:15px;border-radius:3px}
+input{padding:13px;width:100%;border:1px solid #bbb;background:#f8f6f1;font-size:16px;margin:8px 0}
+.product,.cart-item{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid #ccc;gap:10px}
+.product small,.cart-item small{display:block;color:#777;margin-top:5px;line-height:1.5}
+.price{white-space:nowrap}
+.qty{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.qty button{padding:7px 11px}
+.total{margin-top:22px;padding:18px 0;border-top:2px solid #555;display:flex;justify-content:space-between;font-size:20px}
+.main-btn{width:100%;margin-top:18px}
+#reader{width:100%;margin-top:14px;overflow:hidden}
+#scanStatus{background:#e3ded3;padding:12px;margin-top:12px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+#qrcode{display:flex;justify-content:center;margin:22px}
 .note{font-size:12px;color:#777;line-height:1.8}
+.secondary{background:#817d70;margin-top:10px}
 </style>
 </head>
 <body>
-
 <header>
  <div class="subtitle">RETAIL SHOPPING ASSISTANT</div>
  <h1>Mobile Cart</h1>
- <div class="note">A simpler way to prepare your order.</div>
+ <div class="note">A simpler way to prepare your order. <span>VERSION 0.2</span></div>
 </header>
 
-<h2>01 / 掃描商品</h2>
+<h2>01 / 掃描商品條碼</h2>
 <button onclick="startScan()">開啟相機掃描</button>
+<button class="secondary" onclick="stopScan()">停止掃描</button>
 <div id="reader"></div>
+<div id="scanStatus">尚未掃描。掃描成功後會先顯示讀取到的條碼，再比對商品資料。</div>
 
 <h2>02 / 商品搜尋</h2>
-<input id="search" placeholder="輸入商品名稱或條碼">
+<input id="search" placeholder="輸入商品名稱、EAN 條碼或 Cegid 貨號">
 <div id="products"></div>
 
-<h2>03 / 我的購物車</h2>
+<h2>03 / 我的購物車 <span class="note" id="itemCount">0 件</span></h2>
 <div id="cart"></div>
-
-<div class="total">
- <span>總金額</span>
- <strong id="total">$0</strong>
-</div>
-
+<div class="total"><span>總金額</span><strong id="total">$0</strong></div>
 <button class="main-btn" onclick="makeQR()">產生結帳 QR Code</button>
+<button class="secondary" style="width:100%" onclick="clearCart()">清空購物車</button>
 
 <div id="qrSection" style="display:none;text-align:center">
  <h2>ORDER QR CODE</h2>
  <div id="qrcode"></div>
- <div class="note">請使用 POS 掃描器讀取<br>目前為測試格式，尚未驗證 Cegid 相容性。</div>
+ <div class="note">QR Code 內容為 Cegid 貨號，每件商品各佔一行。<br>尚未經門市 Cegid 實機驗證，請勿用於正式結帳。</div>
+ <button class="secondary" onclick="hideQR()">返回購物車</button>
 </div>
 
 <script src="https://unpkg.com/html5-qrcode"></script>
 <script>
-const products=[
- {code:"TEST001",name:"香水 A",price:3500},
- {code:"TEST002",name:"潔膚露 B",price:1200},
- {code:"TEST003",name:"護手霜 C",price:1100}
+/* 測試商品資料：EAN 條碼、Cegid 貨號、品名、售價 */
+const products = [
+ {ean:"4936968889332", code:"F86904", name:"時韌煥肌精粹油 25ml", price:2800},
+ {ean:"", code:"TEST001", name:"香水 A（示範）", price:3500},
+ {ean:"", code:"TEST002", name:"潔膚露 B（示範）", price:1200},
+ {ean:"", code:"TEST003", name:"護手霜 C（示範）", price:1100}
 ];
+let cart = {};
+let scanner = null;
+let scanBusy = false;
+let lastScanned = "";
+let lastScanAt = 0;
 
-let cart={};
+const money = n => "$" + n.toLocaleString("en-US");
 
 function renderProducts(list=products){
- document.getElementById("products").innerHTML=list.map(p=>`
- <div class="product">
-  <div>${p.name}<small>${p.code}</small></div>
-  <div>
-   <span class="price">$${p.price.toLocaleString()}</span>
-   <button onclick="add('${p.code}')">＋</button>
-  </div>
- </div>`).join("");
+ document.getElementById("products").innerHTML = list.map(p => `
+  <div class="product">
+   <div>${p.name}<small>EAN：${p.ean || "—"}<br>貨號：${p.code}</small></div>
+   <div><span class="price">${money(p.price)}</span> <button onclick="add('${p.code}')">＋</button></div>
+  </div>`).join("") || "<p class='note'>沒有符合的商品</p>";
 }
-
 function add(code){
- let p=products.find(x=>x.code===code);
+ const p=products.find(x=>x.code===code);
  if(!p)return;
  cart[code]=(cart[code]||0)+1;
  renderCart();
+ document.getElementById("scanStatus").textContent="已加入："+p.name+"（"+p.code+"）";
 }
-
 function change(code,n){
- cart[code]+=n;
+ cart[code]=(cart[code]||0)+n;
  if(cart[code]<=0)delete cart[code];
  renderCart();
 }
-
 function renderCart(){
- let items=Object.keys(cart);
- document.getElementById("cart").innerHTML=items.length?
- items.map(code=>{
-  let p=products.find(x=>x.code===code);
-  return `<div class="cart-item">
-   <div>${p.name}<small>$${p.price.toLocaleString()}</small></div>
-   <div class="qty">
-    <button onclick="change('${code}',-1)">－</button>
-    ${cart[code]}
-    <button onclick="change('${code}',1)">＋</button>
-   </div>
-  </div>`;
+ const codes=Object.keys(cart);
+ document.getElementById("cart").innerHTML=codes.length?codes.map(code=>{
+  const p=products.find(x=>x.code===code);
+  return `<div class="cart-item"><div>${p.name}<small>${p.code} · ${money(p.price)}／件</small></div>
+   <div class="qty"><button onclick="change('${code}',-1)">－</button><strong>${cart[code]}</strong><button onclick="change('${code}',1)">＋</button></div></div>`;
  }).join(""):"<p class='note'>尚未加入商品</p>";
-
- let total=products.reduce((s,p)=>s+p.price*(cart[p.code]||0),0);
- document.getElementById("total").innerText="$"+total.toLocaleString();
+ const count=codes.reduce((s,c)=>s+cart[c],0);
+ const total=codes.reduce((s,c)=>s+products.find(p=>p.code===c).price*cart[c],0);
+ document.getElementById("itemCount").textContent=count+" 件";
+ document.getElementById("total").textContent=money(total);
 }
-
 document.getElementById("search").addEventListener("input",e=>{
- let q=e.target.value.toLowerCase();
- renderProducts(products.filter(p=>
-  p.name.toLowerCase().includes(q)||p.code.toLowerCase().includes(q)
- ));
+ const q=e.target.value.trim().toLowerCase();
+ renderProducts(products.filter(p=>p.name.toLowerCase().includes(q)||p.ean.includes(q)||p.code.toLowerCase().includes(q)));
 });
 
-let scanner;
-
 async function startScan(){
- if(!window.Html5Qrcode){
-  alert("掃描程式載入失敗，請重新整理網頁");
-  return;
- }
- scanner=new Html5Qrcode("reader");
+ if(!window.Html5Qrcode){alert("掃描程式載入失敗，請重新整理網頁後再試。");return;}
+ if(scanner){try{await scanner.stop();}catch(e){}try{scanner.clear();}catch(e){}}
+ scanBusy=false;lastScanned="";lastScanAt=0;
+ const formatsToSupport=[
+  Html5QrcodeSupportedFormats.EAN_13,
+  Html5QrcodeSupportedFormats.EAN_8,
+  Html5QrcodeSupportedFormats.UPC_A,
+  Html5QrcodeSupportedFormats.UPC_E,
+  Html5QrcodeSupportedFormats.CODE_128,
+  Html5QrcodeSupportedFormats.CODE_39,
+  Html5QrcodeSupportedFormats.ITF,
+  Html5QrcodeSupportedFormats.QR_CODE
+ ];
+ scanner=new Html5Qrcode("reader",{formatsToSupport,verbose:false});
+ document.getElementById("scanStatus").textContent="正在啟動相機，請將商品包裝上的直條碼放入掃描框。";
  try{
   await scanner.start(
    {facingMode:"environment"},
-   {fps:10,qrbox:{width:250,height:150}},
-   code=>{
-    if(products.some(p=>p.code===code)){
-     add(code);
+   {fps:12,qrbox:{width:300,height:130},aspectRatio:2.2},
+   async decodedText=>{
+    const now=Date.now();
+    if(scanBusy || (decodedText===lastScanned && now-lastScanAt<1800))return;
+    scanBusy=true;lastScanned=decodedText;lastScanAt=now;
+    document.getElementById("scanStatus").textContent="掃描讀取成功： "+decodedText;
+    const p=products.find(x=>x.ean===decodedText || x.code===decodedText);
+    if(p){
+     add(p.code);
+     if(navigator.vibrate)navigator.vibrate(80);
     }else{
-     alert("尚未建立這個商品："+code);
+     document.getElementById("scanStatus").textContent="已讀取條碼："+decodedText+"；但商品資料庫尚未建立這筆條碼對照。";
     }
-    scanner.stop();
-   }
+    setTimeout(()=>{scanBusy=false;},900);
+   },
+   errorMessage=>{}
   );
- }catch(e){
-  alert("無法開啟相機，請確認 Safari 相機權限");
+  document.getElementById("scanStatus").textContent="相機已開啟。請對準商品直條碼；掃描成功會顯示條碼數字。";
+ }catch(err){
+  document.getElementById("scanStatus").textContent="相機啟動失敗："+(err && err.message ? err.message : err)+"。請確認 Safari 相機權限。";
  }
 }
-
+async function stopScan(){
+ if(scanner){try{await scanner.stop();}catch(e){}try{scanner.clear();}catch(e){}scanner=null;}
+ document.getElementById("reader").innerHTML="";
+ document.getElementById("scanStatus").textContent="已停止掃描。";
+}
+function clearCart(){
+ if(!Object.keys(cart).length)return;
+ if(confirm("確定清空整張購物車？")){cart={};renderCart();hideQR();document.getElementById("scanStatus").textContent="購物車已清空。";}
+}
 function makeQR(){
- if(Object.keys(cart).length===0){
-  alert("請先加入商品");
-  return;
- }
- let data=[];
- products.forEach(p=>{
-  for(let i=0;i<(cart[p.code]||0);i++){
-   data.push(p.code);
-  }
- });
- let content=data.join("\n");
-
+ if(!Object.keys(cart).length){alert("請先加入商品");return;}
+ const rows=[];
+ products.forEach(p=>{for(let i=0;i<(cart[p.code]||0);i++)rows.push(p.code);});
  document.getElementById("qrSection").style.display="block";
  document.getElementById("qrcode").innerHTML="";
- new QRCode(document.getElementById("qrcode"),{
-  text:content,width:220,height:220
- });
+ new QRCode(document.getElementById("qrcode"),{text:rows.join("\n"),width:230,height:230,correctLevel:QRCode.CorrectLevel.M});
+ document.getElementById("qrSection").scrollIntoView({behavior:"smooth"});
 }
-renderProducts();
-renderCart();
+function hideQR(){document.getElementById("qrSection").style.display="none";}
+renderProducts();renderCart();
 </script>
-</body>
-</html>
+</body></html>
