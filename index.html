@@ -21,6 +21,10 @@
 
 *{box-sizing:border-box}
 
+html{
+  scroll-behavior:smooth;
+}
+
 body{
   margin:0;
   background:var(--paper);
@@ -42,10 +46,12 @@ button{
   margin:auto;
   background:var(--white);
   padding-bottom:40px;
+  position:relative;
 }
 
 header{
   padding:30px 24px 22px;
+  padding-right:145px;
   border-bottom:1px solid var(--line);
 }
 
@@ -66,6 +72,35 @@ h1{
   font-size:12px;
   color:var(--muted);
   letter-spacing:.05em;
+}
+
+/* 右上角即時金額 */
+.top-total{
+  position:fixed;
+  z-index:100;
+  top:calc(env(safe-area-inset-top) + 12px);
+  right:max(14px, calc((100vw - 520px)/2 + 14px));
+  border:1px solid var(--green);
+  background:var(--white);
+  color:var(--green);
+  padding:9px 11px;
+  text-align:right;
+  cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+
+.top-total-label{
+  display:block;
+  font:9px Arial,sans-serif;
+  letter-spacing:.12em;
+  color:var(--muted);
+  margin-bottom:3px;
+}
+
+.top-total-price{
+  display:block;
+  font-size:14px;
+  white-space:nowrap;
 }
 
 .section{
@@ -345,6 +380,12 @@ footer{
 
 <div class="app">
 
+<!-- 右上角即時金額 -->
+<button class="top-total" onclick="goToCart()">
+  <span class="top-total-label">TOTAL</span>
+  <span class="top-total-price" id="topTotalPrice">NT$0</span>
+</button>
+
 <header>
   <div class="eyebrow">A SIMPLE STORE COMPANION</div>
   <h1>Mobile Cart</h1>
@@ -364,7 +405,7 @@ footer{
   </div>
 
   <div class="btn-row">
-    <button class="btn" id="startBtn" onclick="startScanner()">
+    <button class="btn" onclick="startScanner()">
       開始掃描
     </button>
     <button class="btn btn-outline" onclick="stopScanner()">
@@ -405,7 +446,7 @@ footer{
 </section>
 
 <!-- CART -->
-<section class="section">
+<section class="section" id="cartSection">
 
   <div class="section-title">
     <h2>03 / 我的購物車</h2>
@@ -476,6 +517,15 @@ let lastAt = 0;
 // 金額格式
 function money(value){
   return "NT$" + value.toLocaleString("en-US");
+}
+
+
+// 跳至購物車
+function goToCart(){
+  document.getElementById("cartSection").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
 }
 
 
@@ -614,7 +664,7 @@ function clearCart(){
 }
 
 
-// 更新購物車
+// 更新購物車及右上角金額
 function renderCart(){
 
   const container = document.getElementById("cartList");
@@ -630,6 +680,10 @@ function renderCart(){
     count + " ITEMS";
 
   document.getElementById("totalPrice").textContent =
+    money(total);
+
+  // 同步更新右上角金額
+  document.getElementById("topTotalPrice").textContent =
     money(total);
 
   if(cart.length === 0){
