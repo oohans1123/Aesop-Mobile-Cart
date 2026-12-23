@@ -1,635 +1,799 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4f1e9">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eee9df">
 <title>Mobile Cart</title>
 
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
 :root{
---paper:#f4f1e9;
---ink:#33372f;
---muted:#77796f;
---line:#d8d4c9;
---white:#fffefa;
---green:#52634f;
---red:#9b5145
+  --paper:#eee9df;
+  --white:#f8f6f0;
+  --ink:#292b25;
+  --muted:#77766d;
+  --green:#59614c;
+  --line:#d6d0c4;
+  --rust:#9a6347;
 }
 
 *{box-sizing:border-box}
 
 body{
-margin:0;
-background:var(--paper);
-color:var(--ink);
-font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:Georgia,"Noto Serif TC","Songti TC",serif;
 }
 
-header{
-padding:25px 20px 17px;
-border-bottom:1px solid var(--line)
-}
-
-.eyebrow{
-font-size:10px;
-letter-spacing:2px;
-color:var(--muted)
-}
-
-h1{
-font-family:Georgia,serif;
-font-weight:400;
-font-size:29px;
-margin:7px 0 4px
-}
-
-.subtitle,.hint,.smallprint{
-font-size:12px;
-color:var(--muted);
-line-height:1.6
-}
-
-main{
-max-width:620px;
-margin:auto;
-padding:18px 16px 48px
-}
-
-.panel{
-background:var(--white);
-border:1px solid var(--line);
-padding:16px;
-margin-bottom:16px
-}
-
-.badge{
-display:inline-block;
-font-size:10px;
-letter-spacing:1px;
-color:var(--green);
-border:1px solid #b9c2b4;
-padding:4px 7px;
-margin-bottom:10px
-}
-
-h2{
-font-family:Georgia,serif;
-font-size:20px;
-font-weight:400;
-margin:0 0 12px
-}
-
-input{
-width:100%;
-min-width:0;
-border:1px solid var(--line);
-background:white;
-padding:14px 12px;
-font-size:16px;
-color:var(--ink)
+button,input{
+  font:inherit;
 }
 
 button{
-border:0;
-padding:13px 15px;
-font-size:14px;
-cursor:pointer
+  cursor:pointer;
 }
 
-button:disabled{opacity:.45}
-
-.row{
-display:flex;
-gap:8px
+.app{
+  max-width:520px;
+  min-height:100vh;
+  margin:auto;
+  background:var(--white);
+  padding-bottom:40px;
 }
 
-.row input{flex:1}
-
-.primary{
-background:var(--green);
-color:white
+header{
+  padding:30px 24px 22px;
+  border-bottom:1px solid var(--line);
 }
 
-.secondary{
-background:#e8e5dc;
-color:var(--ink)
+.eyebrow{
+  font:10px Arial,sans-serif;
+  letter-spacing:.24em;
+  color:var(--green);
 }
 
-.danger{
-background:#f1e5e1;
-color:var(--red)
+h1{
+  font-size:30px;
+  font-weight:400;
+  letter-spacing:.04em;
+  margin:12px 0 5px;
 }
 
-.full{
-width:100%;
-margin-top:10px
+.subtitle{
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:.05em;
+}
+
+.section{
+  padding:22px 22px 5px;
+}
+
+.section-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+
+.section-title h2{
+  font-size:17px;
+  font-weight:400;
+  margin:0;
+}
+
+.section-title span{
+  font:10px Arial,sans-serif;
+  color:var(--muted);
+  letter-spacing:.12em;
+}
+
+.camera-box{
+  background:#222;
+  position:relative;
+  overflow:hidden;
+  margin-top:12px;
+  aspect-ratio:4/3;
 }
 
 #reader{
-width:100%;
-margin-top:12px;
-overflow:hidden;
-position:relative;
-aspect-ratio:4/3;
-background:#222
+  width:100%;
+  height:100%;
+  overflow:hidden;
 }
 
 #reader video{
-width:100% !important;
-height:100% !important;
-display:block;
-object-fit:cover
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover;
 }
 
-#reader::after{
-content:"";
-position:absolute;
-top:50%;
-left:10%;
-width:80%;
-height:1px;
-background:rgba(255,255,255,.85);
-z-index:10;
-pointer-events:none;
-box-shadow:0 0 3px rgba(0,0,0,.5)
+#reader__dashboard{
+  display:none !important;
+}
+
+#reader__scan_region{
+  min-height:0 !important;
+}
+
+.camera-box::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:10%;
+  width:80%;
+  height:1px;
+  background:rgba(255,255,255,.9);
+  z-index:10;
+  pointer-events:none;
+  box-shadow:0 0 3px rgba(0,0,0,.5);
+}
+
+.btn{
+  border:1px solid var(--green);
+  background:var(--green);
+  color:white;
+  padding:12px 16px;
+  font-size:13px;
+  letter-spacing:.04em;
+}
+
+.btn-outline{
+  background:transparent;
+  color:var(--green);
+}
+
+.btn-light{
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--ink);
+}
+
+.btn-row{
+  display:flex;
+  gap:9px;
+  margin-top:12px;
+}
+
+.btn-row button{
+  flex:1;
 }
 
 .status{
-font-size:13px;
-line-height:1.5;
-padding:10px 12px;
-background:#eeece4;
-margin-top:12px;
-min-height:40px
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.7;
+  margin-top:12px;
+  min-height:22px;
 }
 
-.status.error{
-background:#f4e8e4;
-color:var(--red)
+.search-box{
+  display:flex;
+  gap:8px;
+  margin-bottom:12px;
 }
 
-.product,.cart-item{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:12px;
-padding:13px 0;
-border-bottom:1px solid var(--line)
+.search-box input{
+  min-width:0;
+  flex:1;
+  border:1px solid var(--line);
+  background:white;
+  padding:12px;
+  font-size:14px;
+  outline:none;
 }
 
-.product-name,.cart-name{
-font-size:14px;
-line-height:1.5
+.search-box input:focus{
+  border-color:var(--green);
 }
 
-.product-meta,.cart-sub{
-font-size:11px;
-color:var(--muted);
-margin-top:4px
+.results{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
 }
 
-.price{
-white-space:nowrap;
-font-size:14px
+.product-result{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  border:1px solid var(--line);
+  background:#fff;
 }
 
-.cart-empty{
-font-size:13px;
-color:var(--muted);
-padding:14px 0
+.product-info{
+  min-width:0;
 }
 
-.qty{
-display:flex;
-align-items:center;
-gap:9px;
-white-space:nowrap
+.product-name{
+  font-size:14px;
+  line-height:1.6;
 }
 
-.qty button{
-padding:6px 10px;
-background:#e8e5dc;
-font-size:17px
+.product-code{
+  font:10px Arial,sans-serif;
+  color:var(--muted);
+  margin-top:4px;
+  letter-spacing:.05em;
 }
 
-.total{
-display:flex;
-justify-content:space-between;
-border-top:1px solid var(--ink);
-padding-top:15px;
-margin-top:12px
+.product-price{
+  font-size:13px;
+  margin-top:5px;
 }
 
-.total strong{
-font-size:22px;
-font-weight:500
+.add-btn{
+  flex-shrink:0;
+  border:1px solid var(--green);
+  color:var(--green);
+  background:transparent;
+  padding:8px 12px;
+  font-size:12px;
 }
 
-#qrcode{
-display:flex;
-justify-content:center;
-padding:16px 0
+.cart{
+  border-top:1px solid var(--line);
+  margin-top:10px;
 }
 
-#qrcode img,#qrcode canvas{
-max-width:100%;
-height:auto
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:14px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.cart-item-info{
+  flex:1;
+  min-width:0;
+}
+
+.cart-item-name{
+  font-size:13px;
+  line-height:1.6;
+}
+
+.cart-item-code{
+  font:10px Arial,sans-serif;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.cart-item-price{
+  font-size:12px;
+  margin-top:5px;
+}
+
+.quantity{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.quantity button{
+  width:28px;
+  height:28px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--ink);
+}
+
+.quantity span{
+  font:13px Arial,sans-serif;
+}
+
+.total-box{
+  margin-top:18px;
+  padding:18px 0;
+  border-top:1px solid var(--ink);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.total-label{
+  font-size:14px;
+}
+
+.total-price{
+  font-size:24px;
+}
+
+.empty{
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:28px 10px;
+  line-height:1.8;
+}
+
+.clear-btn{
+  width:100%;
+  margin-top:10px;
+  padding:12px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.note{
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.8;
+  margin-top:12px;
+}
+
+footer{
+  text-align:center;
+  padding:35px 20px;
+  color:var(--muted);
+  font:9px Arial,sans-serif;
+  letter-spacing:.2em;
 }
 </style>
 </head>
 
 <body>
 
+<div class="app">
+
 <header>
-<div class="eyebrow">A SIMPLE STORE COMPANION</div>
-<h1>Mobile Cart</h1>
-<div class="subtitle">商品掃描・購物車・訂單 QR Code</div>
+  <div class="eyebrow">A SIMPLE STORE COMPANION</div>
+  <h1>Mobile Cart</h1>
+  <div class="subtitle">商品掃描・購物車・金額整理</div>
 </header>
 
-<main>
+<!-- SCAN -->
+<section class="section">
 
-<section class="panel">
-<div class="badge">01 / SCAN & SEARCH</div>
-<h2>加入商品</h2>
+  <div class="section-title">
+    <h2>01 / 掃描商品條碼</h2>
+    <span>SCAN</span>
+  </div>
 
-<div class="row">
-<input id="search" type="search" placeholder="搜尋商品名稱、條碼或商品代碼">
-<button class="secondary" id="clearSearch">清除</button>
-</div>
+  <div class="camera-box">
+    <div id="reader"></div>
+  </div>
 
-<button class="primary full" id="startScan">開始掃描商品條碼</button>
-<button class="secondary full" id="stopScan" disabled>停止掃描</button>
+  <div class="btn-row">
+    <button class="btn" id="startBtn" onclick="startScanner()">
+      開始掃描
+    </button>
+    <button class="btn btn-outline" onclick="stopScanner()">
+      停止掃描
+    </button>
+  </div>
 
-<div id="reader"></div>
+  <div class="status" id="scanStatus">
+    尚未啟動掃描。請允許 Safari 使用相機。
+  </div>
 
-<div id="scanStatus" class="status">
-尚未啟動掃描。請允許 Safari 使用相機。
-</div>
+  <div class="note">
+    將商品條碼完整對準鏡頭，保持穩定。辨識成功後會自動加入購物車。
+  </div>
 
-<p class="hint">
-將商品條碼完整對準鏡頭，保持穩定。辨識成功後會自動加入購物車。
-</p>
-
-<div id="productResults"></div>
 </section>
 
-<section class="panel">
-<div class="badge">02 / YOUR BASKET</div>
+<!-- SEARCH -->
+<section class="section">
 
-<h2>
-購物車
-<span id="cartCount" style="font:13px Arial;color:var(--muted)">0 件</span>
-</h2>
+  <div class="section-title">
+    <h2>02 / 商品搜尋</h2>
+    <span>SEARCH</span>
+  </div>
 
-<div id="cartItems" class="cart-empty">
-目前尚未加入商品。
-</div>
+  <div class="search-box">
+    <input
+      id="searchInput"
+      type="search"
+      placeholder="輸入商品名稱、EAN 或 Cegid 貨號"
+      oninput="renderSearch()"
+    >
+    <button class="btn" onclick="clearSearch()">清除</button>
+  </div>
 
-<div class="total">
-<span>合計</span>
-<strong id="total">NT$0</strong>
-</div>
+  <div class="results" id="productResults"></div>
 
-<button class="danger full" id="clearCart">清空購物車</button>
 </section>
 
-<section class="panel">
-<div class="badge">03 / ORDER QR</div>
-<h2>產生訂單 QR Code</h2>
+<!-- CART -->
+<section class="section">
 
-<button class="primary full" id="makeQr">產生 QR Code</button>
+  <div class="section-title">
+    <h2>03 / 我的購物車</h2>
+    <span id="cartCount">0 ITEMS</span>
+  </div>
 
-<div id="qrcode"></div>
+  <div class="cart" id="cartList"></div>
 
-<div id="qrStatus" class="status">
-加入商品後即可產生 QR Code。
-</div>
+  <div class="total-box">
+    <div class="total-label">商品總金額</div>
+    <div class="total-price" id="totalPrice">NT$0</div>
+  </div>
 
-<p class="smallprint">
-QR Code 依購物車數量，將 Cegid 商品代碼逐行排列。
-目前僅供測試，尚未確認與正式 Cegid 環境相容。
-</p>
+  <button class="clear-btn" onclick="clearCart()">
+    清空購物車
+  </button>
+
+  <div class="note">
+    此版本用於門市商品搜尋、掃描及購物金額整理。
+    條碼掃描結果會依照已建立的商品資料進行比對。
+  </div>
+
 </section>
 
-</main>
+<footer>
+  MOBILE CART · STORE TOOL
+</footer>
+
+</div>
 
 <script>
 
 // 商品資料
-const products=[
-{ean:"4936968889332",code:"F86904",name:"時韌煥肌精粹油25ml",price:2800},
-{ean:"3614274819168",code:"LG3400",name:"爍亮手部精華",price:1350},
-{ean:"9319944054927",code:"AFR32",name:"蒼穹之上·引香水",price:5600},
-{ean:"9319944007732",code:"T180BS15",name:"天竺葵身體去角質露",price:1250}
+const products = [
+  {
+    ean:"4936968889332",
+    code:"F86904",
+    name:"時韌煥肌精粹油25ml",
+    price:2800
+  },
+  {
+    ean:"3614274819168",
+    code:"LG3400",
+    name:"爍亮手部精華",
+    price:1350
+  },
+  {
+    ean:"9319944054927",
+    code:"AFR32",
+    name:"蒼穹之上·引香水",
+    price:5600
+  },
+  {
+    ean:"9319944007732",
+    code:"T180BS15",
+    name:"天竺葵身體去角質露",
+    price:1250
+  }
 ];
 
-const cart={};
+let cart = [];
+let scanner = null;
+let scanning = false;
+let lastValue = "";
+let lastAt = 0;
 
-let scanner=null;
-let scanning=false;
-let lastValue="";
-let lastAt=0;
 
-const money=n=>"NT$"+Number(n).toLocaleString("zh-TW");
-
-const statusEl=document.getElementById("scanStatus");
-
-function setStatus(t,error=false){
-statusEl.textContent=t;
-statusEl.className=error?"status error":"status";
+// 金額格式
+function money(value){
+  return "NT$" + value.toLocaleString("en-US");
 }
 
-function escapeHtml(s){
-return String(s).replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c]));
+
+// 依 EAN 尋找商品
+function findProduct(ean){
+  return products.find(p => p.ean === ean);
 }
 
-// 查找商品
-function findProduct(v){
-v=String(v||"").trim();
 
-return products.find(p=>
-p.ean===v ||
-p.code.toLowerCase()===v.toLowerCase()
-);
+// 依條碼加入商品
+function addByBarcode(value){
+
+  const product = findProduct(value);
+
+  if(!product){
+    document.getElementById("scanStatus").textContent =
+      "尚未建立此商品資料：" + value;
+    return;
+  }
+
+  addToCart(product);
+
+  document.getElementById("scanStatus").textContent =
+    "已加入：" + product.name;
 }
+
 
 // 加入購物車
-function addToCart(p){
-if(!p)return;
+function addToCart(product){
 
-cart[p.code]=(cart[p.code]||0)+1;
+  if(!product) return;
 
-renderCart();
+  const existing = cart.find(item => item.ean === product.ean);
 
-setStatus("已加入："+p.name+"（"+money(p.price)+"）");
+  if(existing){
+    existing.qty += 1;
+  }else{
+    cart.push({
+      ...product,
+      qty:1
+    });
+  }
+
+  renderCart();
 }
 
-// 調整數量
-function changeQty(code,d){
-cart[code]=(cart[code]||0)+d;
 
-if(cart[code]<=0){
-delete cart[code];
+// 搜尋商品
+function renderSearch(){
+
+  const q = document
+    .getElementById("searchInput")
+    .value
+    .trim()
+    .toLowerCase();
+
+  const found = products.filter(p =>
+    p.name.toLowerCase().includes(q) ||
+    p.ean.toLowerCase().includes(q) ||
+    p.code.toLowerCase().includes(q)
+  );
+
+  const container = document.getElementById("productResults");
+
+  if(!q){
+    container.innerHTML = "";
+    return;
+  }
+
+  if(found.length === 0){
+    container.innerHTML =
+      '<div class="empty">找不到符合的商品。</div>';
+    return;
+  }
+
+  container.innerHTML = found.map(p => `
+    <div class="product-result">
+
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-code">
+          ${p.code} · ${p.ean}
+        </div>
+        <div class="product-price">
+          ${money(p.price)}
+        </div>
+      </div>
+
+      <button
+        class="add-btn"
+        onclick="addToCart(findProduct('${p.ean}'))"
+      >
+        加入
+      </button>
+
+    </div>
+  `).join("");
+
 }
 
-renderCart();
+
+// 清除搜尋
+function clearSearch(){
+  document.getElementById("searchInput").value = "";
+  renderSearch();
 }
+
+
+// 購物車數量調整
+function changeQty(ean,amount){
+
+  const item = cart.find(p => p.ean === ean);
+
+  if(!item) return;
+
+  item.qty += amount;
+
+  if(item.qty <= 0){
+    cart = cart.filter(p => p.ean !== ean);
+  }
+
+  renderCart();
+}
+
+
+// 清空購物車
+function clearCart(){
+
+  if(cart.length === 0) return;
+
+  if(confirm("確定清空購物車？")){
+    cart = [];
+    renderCart();
+  }
+
+}
+
 
 // 更新購物車
 function renderCart(){
 
-const list=products.filter(p=>cart[p.code]);
+  const container = document.getElementById("cartList");
 
-const count=list.reduce((s,p)=>s+cart[p.code],0);
+  const count = cart.reduce((sum,item) => sum + item.qty,0);
 
-const total=list.reduce((s,p)=>s+cart[p.code]*p.price,0);
+  const total = cart.reduce(
+    (sum,item) => sum + item.price * item.qty,
+    0
+  );
 
-document.getElementById("cartCount").textContent=count+" 件";
+  document.getElementById("cartCount").textContent =
+    count + " ITEMS";
 
-document.getElementById("total").textContent=money(total);
+  document.getElementById("totalPrice").textContent =
+    money(total);
 
-const el=document.getElementById("cartItems");
+  if(cart.length === 0){
 
-if(!list.length){
-el.className="cart-empty";
-el.textContent="目前尚未加入商品。";
-return;
-}
+    container.innerHTML =
+      '<div class="empty">目前尚未加入商品。<br>請掃描商品條碼或使用搜尋功能。</div>';
 
-el.className="";
+    return;
+  }
 
-el.innerHTML=list.map(p=>`
-<div class="cart-item">
-<div>
-<div class="cart-name">${escapeHtml(p.name)}</div>
-<div class="cart-sub">${p.code} · ${money(p.price)} / 件</div>
-</div>
+  container.innerHTML = cart.map(item => `
+    <div class="cart-item">
 
-<div class="qty">
-<button onclick="changeQty('${p.code}',-1)">−</button>
-<span>${cart[p.code]}</span>
-<button onclick="changeQty('${p.code}',1)">＋</button>
-</div>
-</div>
-`).join("");
+      <div class="cart-item-info">
 
-}
+        <div class="cart-item-name">
+          ${item.name}
+        </div>
 
-// 商品搜尋
-function renderSearch(){
+        <div class="cart-item-code">
+          ${item.code}
+        </div>
 
-const q=document.getElementById("search").value.trim().toLowerCase();
+        <div class="cart-item-price">
+          ${money(item.price * item.qty)}
+        </div>
 
-const found=products.filter(p=>
-!q ||
-p.name.toLowerCase().includes(q) ||
-p.ean.includes(q) ||
-p.code.toLowerCase().includes(q)
-);
+      </div>
 
-document.getElementById("productResults").innerHTML=
+      <div class="quantity">
 
-found.length?
+        <button onclick="changeQty('${item.ean}',-1)">
+          −
+        </button>
 
-found.map(p=>`
-<div class="product">
+        <span>${item.qty}</span>
 
-<div>
-<div class="product-name">${escapeHtml(p.name)}</div>
-<div class="product-meta">EAN：${p.ean} · Cegid：${p.code}</div>
-</div>
+        <button onclick="changeQty('${item.ean}',1)">
+          +
+        </button>
 
-<div style="text-align:right">
-<div class="price">${money(p.price)}</div>
+      </div>
 
-<button
-class="secondary"
-style="margin-top:7px;padding:7px 10px"
-onclick="addToCart(findProduct('${p.ean}'))"
->
-加入
-</button>
-
-</div>
-</div>
-`).join("")
-
-:'<div class="cart-empty">找不到符合的商品。</div>';
+    </div>
+  `).join("");
 
 }
 
-// 掃描器
+
+// 啟動掃描器
 async function startScanner(){
 
-if(!window.Html5Qrcode){
-setStatus("掃描程式載入失敗，請確認網路後重新整理。",true);
-return;
-}
+  if(scanning) return;
 
-if(scanning)return;
+  const status = document.getElementById("scanStatus");
 
-document.getElementById("startScan").disabled=true;
+  if(!window.Html5Qrcode){
+    status.textContent = "掃描程式載入失敗，請重新整理頁面。";
+    return;
+  }
 
-setStatus("正在啟動相機，請允許 Safari 使用相機……");
+  try{
 
-try{
+    const formats = [
+      Html5QrcodeSupportedFormats.EAN_13,
+      Html5QrcodeSupportedFormats.EAN_8,
+      Html5QrcodeSupportedFormats.UPC_A,
+      Html5QrcodeSupportedFormats.UPC_E,
+      Html5QrcodeSupportedFormats.CODE_128,
+      Html5QrcodeSupportedFormats.CODE_39,
+      Html5QrcodeSupportedFormats.ITF
+    ];
 
-const formats=[
-Html5QrcodeSupportedFormats.EAN_13,
-Html5QrcodeSupportedFormats.EAN_8,
-Html5QrcodeSupportedFormats.UPC_A,
-Html5QrcodeSupportedFormats.UPC_E,
-Html5QrcodeSupportedFormats.CODE_128,
-Html5QrcodeSupportedFormats.CODE_39,
-Html5QrcodeSupportedFormats.ITF
-];
+    scanner = new Html5Qrcode("reader",{
+      formatsToSupport:formats,
+      verbose:false
+    });
 
-scanner=new Html5Qrcode("reader",{
-formatsToSupport:formats,
-verbose:false
-});
+    status.textContent = "正在啟動相機，請稍候……";
 
-// 提高相機理想解析度
-await scanner.start(
-{
-facingMode:"environment",
-width:{ideal:1920},
-height:{ideal:1080}
-},
-{
-fps:15,
-aspectRatio:1.0
-},
+    await scanner.start(
 
-decodedText=>{
+      {facingMode:"environment"},
 
-const now=Date.now();
+      {
+        fps:12,
+        aspectRatio:1.0
+      },
 
-if(decodedText===lastValue&&now-lastAt<1800)return;
+      decodedText => {
 
-lastValue=decodedText;
-lastAt=now;
+        const now = Date.now();
 
-const p=findProduct(decodedText);
+        if(
+          decodedText === lastValue &&
+          now - lastAt < 1800
+        ){
+          return;
+        }
 
-if(p){
-addToCart(p);
-}else{
-setStatus("已讀取條碼："+decodedText+"，但商品資料庫沒有這筆商品。",true);
-}
+        lastValue = decodedText;
+        lastAt = now;
 
-},
+        addByBarcode(decodedText);
 
-()=>{}
-);
+      },
 
-scanning=true;
+      () => {}
 
-document.getElementById("stopScan").disabled=false;
+    );
 
-setStatus("相機已啟動，請將商品 EAN 條碼對準鏡頭。");
+    scanning = true;
 
-}catch(e){
+    status.textContent = "相機已啟動，請對準商品條碼。";
 
-document.getElementById("startScan").disabled=false;
+  }catch(error){
 
-setStatus("無法啟動掃描："+(e.message||String(e))+"。請確認 Safari 相機權限及網路。",true);
+    scanning = false;
 
-}
+    status.textContent =
+      "無法啟動掃描：" +
+      (error.message || error);
+
+  }
 
 }
 
-// 停止掃描
+
+// 停止掃描器
 async function stopScanner(){
 
-if(scanner&&scanning){
+  if(!scanner || !scanning){
+    document.getElementById("scanStatus").textContent =
+      "目前沒有啟動掃描。";
+    return;
+  }
 
-try{await scanner.stop()}catch(e){}
-try{await scanner.clear()}catch(e){}
+  try{
+
+    await scanner.stop();
+    scanner.clear();
+
+    scanning = false;
+    scanner = null;
+
+    document.getElementById("scanStatus").textContent =
+      "掃描已停止。";
+
+  }catch(error){
+
+    document.getElementById("scanStatus").textContent =
+      "停止掃描時發生問題：" +
+      (error.message || error);
+
+  }
 
 }
 
-scanner=null;
-scanning=false;
 
-document.getElementById("startScan").disabled=false;
-document.getElementById("stopScan").disabled=true;
-document.getElementById("reader").innerHTML="";
-
-setStatus("掃描已停止。");
-
-}
-
-// 按鈕事件
-document.getElementById("startScan").addEventListener("click",startScanner);
-
-document.getElementById("stopScan").addEventListener("click",stopScanner);
-
-document.getElementById("search").addEventListener("input",renderSearch);
-
-document.getElementById("clearSearch").addEventListener("click",()=>{
-document.getElementById("search").value="";
-renderSearch();
-});
-
-document.getElementById("clearCart").addEventListener("click",()=>{
-Object.keys(cart).forEach(k=>delete cart[k]);
-renderCart();
-document.getElementById("qrcode").innerHTML="";
-document.getElementById("qrStatus").textContent="購物車已清空。";
-});
-
-// QR Code
-document.getElementById("makeQr").addEventListener("click",()=>{
-
-const lines=[];
-
-products.forEach(p=>{
-for(let i=0;i<(cart[p.code]||0);i++){
-lines.push(p.code);
-}
-});
-
-const host=document.getElementById("qrcode");
-
-host.innerHTML="";
-
-if(!lines.length){
-document.getElementById("qrStatus").textContent="購物車目前沒有商品，請先加入商品。";
-return;
-}
-
-if(!window.QRCode){
-document.getElementById("qrStatus").textContent="QR Code 程式載入失敗，請確認網路後重新整理。";
-return;
-}
-
-new QRCode(host,{
-text:lines.join("\n"),
-width:220,
-height:220,
-correctLevel:QRCode.CorrectLevel.M
-});
-
-document.getElementById("qrStatus").textContent=
-"已產生測試 QR Code，共 "+lines.length+" 行商品代碼。";
-
-});
-
-// 初始化
+// 初始畫面
 renderSearch();
 renderCart();
 
 </script>
+
 </body>
 </html>
