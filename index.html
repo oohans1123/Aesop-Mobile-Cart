@@ -66,7 +66,17 @@ button{border:0;padding:13px 15px;font-size:14px;cursor:pointer}button:disabled{
 <p class="smallprint">QR Code 會依購物車數量，將 Cegid 商品代碼逐行排列；同一商品 2 件會出現 2 行。請先在測試環境確認 Cegid 能正確讀取，再用於正式作業。</p></section>
 </main>
 <script>
-const products=[{ean:"4936968889332",code:"F86904",name:"時韌煥肌精粹油25ml",price:2800}];
+const products=[
+
+{ean:"4936968889332",code:"F86904",name:"時韌煥肌精粹油25ml",price:2800},
+
+{ean:"3614274819168",code:"LG3400",name:"爍亮手部精華",price:1350},
+
+{ean:"9319944054927",code:"AFR32",name:"蒼穹之上·引香水",price:5600},
+
+{ean:"9319944007732",code:"T180BS15",name:"天竺葵身體去角質露",price:1250}
+
+];
 const cart={};let scanner=null,scanning=false,lastValue="",lastAt=0;
 const money=n=>"NT$"+Number(n).toLocaleString("zh-TW");
 const statusEl=document.getElementById("scanStatus");
