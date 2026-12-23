@@ -140,7 +140,7 @@ background:#222
 
 #reader video{
 width:100% !important;
-height:auto !important;
+height:100% !important;
 display:block;
 object-fit:cover
 }
@@ -310,7 +310,7 @@ height:auto
 </div>
 
 <p class="smallprint">
-QR Code 會依購物車數量，將 Cegid 商品代碼逐行排列。
+QR Code 依購物車數量，將 Cegid 商品代碼逐行排列。
 目前僅供測試，尚未確認與正式 Cegid 環境相容。
 </p>
 </section>
@@ -321,30 +321,10 @@ QR Code 會依購物車數量，將 Cegid 商品代碼逐行排列。
 
 // 商品資料
 const products=[
-{
-ean:"4936968889332",
-code:"F86904",
-name:"時韌煥肌精粹油25ml",
-price:2800
-},
-{
-ean:"3614274819168",
-code:"LG3400",
-name:"爍亮手部精華",
-price:1350
-},
-{
-ean:"9319944054927",
-code:"AFR32",
-name:"蒼穹之上·引香水",
-price:5600
-},
-{
-ean:"9319944007732",
-code:"T180BS15",
-name:"天竺葵身體去角質露",
-price:1250
-}
+{ean:"4936968889332",code:"F86904",name:"時韌煥肌精粹油25ml",price:2800},
+{ean:"3614274819168",code:"LG3400",name:"爍亮手部精華",price:1350},
+{ean:"9319944054927",code:"AFR32",name:"蒼穹之上·引香水",price:5600},
+{ean:"9319944007732",code:"T180BS15",name:"天竺葵身體去角質露",price:1250}
 ];
 
 const cart={};
@@ -519,9 +499,17 @@ formatsToSupport:formats,
 verbose:false
 });
 
+// 提高相機理想解析度
 await scanner.start(
-{facingMode:"environment"},
-{fps:12,aspectRatio:1.0},
+{
+facingMode:"environment",
+width:{ideal:1920},
+height:{ideal:1080}
+},
+{
+fps:15,
+aspectRatio:1.0
+},
 
 decodedText=>{
 
@@ -643,6 +631,5 @@ renderSearch();
 renderCart();
 
 </script>
-
 </body>
 </html>
