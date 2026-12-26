@@ -332,6 +332,61 @@ h1{
   margin-top:12px;
 }
 
+/* 照片上傳區 */
+.photo-card{
+  border:1px solid var(--line);
+  padding:14px;
+  background:#fff;
+  margin-bottom:12px;
+}
+
+.photo-card-title{
+  font-size:14px;
+  margin-bottom:10px;
+}
+
+.photo-actions{
+  display:flex;
+  gap:8px;
+}
+
+.photo-actions button{
+  flex:1;
+}
+
+.photo-upload{
+  display:block;
+  width:100%;
+  text-align:center;
+  padding:12px;
+  border:1px solid var(--green);
+  color:var(--green);
+  background:transparent;
+  font-size:12px;
+}
+
+.photo-input{display:none}
+
+.photo-preview{
+  display:none;
+  width:100%;
+  height:auto;
+  margin-top:12px;
+  border:1px solid var(--line);
+  background:#f8f6f0;
+}
+
+.photo-remove{
+  display:none;
+  width:100%;
+  margin-top:8px;
+  padding:9px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+}
+
 .notes-input{
   width:100%;
   min-height:115px;
@@ -371,7 +426,7 @@ footer{
   letter-spacing:.2em;
 }
 
-/* 圖片輸出專用版面 */
+/* 輸出圖片專用版面 */
 #exportArea{
   position:fixed;
   left:-10000px;
@@ -412,9 +467,7 @@ footer{
   margin:28px 0;
 }
 
-.export-field{
-  margin-bottom:20px;
-}
+.export-field{margin-bottom:20px}
 
 .export-label{
   font:12px Arial,sans-serif;
@@ -428,6 +481,27 @@ footer{
   line-height:1.7;
   white-space:pre-wrap;
   overflow-wrap:anywhere;
+}
+
+/* 輸出照片：獨立顯示，保留原始比例 */
+.export-photo-section{
+  margin-bottom:30px;
+  page-break-inside:avoid;
+}
+
+.export-photo-title{
+  font:13px Arial,sans-serif;
+  letter-spacing:.12em;
+  color:#77766d;
+  margin-bottom:12px;
+}
+
+.export-photo{
+  display:block;
+  width:100%;
+  height:auto;
+  object-fit:contain;
+  border:1px solid #d6d0c4;
 }
 
 .export-table{
@@ -510,6 +584,7 @@ footer{
   <div class="subtitle">商品掃描・購物車・金額整理</div>
 </header>
 
+<!-- 掃描 -->
 <section class="section">
 
   <div class="section-title">
@@ -536,6 +611,7 @@ footer{
 
 </section>
 
+<!-- 搜尋 -->
 <section class="section">
 
   <div class="section-title">
@@ -557,6 +633,7 @@ footer{
 
 </section>
 
+<!-- 購物車 -->
 <section class="section" id="cartSection">
 
   <div class="section-title">
@@ -580,11 +657,89 @@ footer{
 
 </section>
 
-<!-- 備註及輸出 -->
+<!-- 會員與載具照片 -->
 <section class="section">
 
   <div class="section-title">
-    <h2>04 / 備註與明細輸出</h2>
+    <h2>04 / 會員與載具照片</h2>
+    <span>PHOTOS</span>
+  </div>
+
+  <div class="photo-card">
+
+    <div class="photo-card-title">會員條碼</div>
+
+    <label class="photo-upload" for="memberPhotoInput">
+      選擇會員條碼照片
+    </label>
+
+    <input
+      class="photo-input"
+      id="memberPhotoInput"
+      type="file"
+      accept="image/*"
+      onchange="handlePhoto(event,'member')"
+    >
+
+    <img
+      id="memberPhotoPreview"
+      class="photo-preview"
+      alt="會員條碼預覽"
+    >
+
+    <button
+      class="photo-remove"
+      id="memberPhotoRemove"
+      onclick="removePhoto('member')"
+    >
+      刪除會員條碼照片
+    </button>
+
+  </div>
+
+  <div class="photo-card">
+
+    <div class="photo-card-title">電子發票載具</div>
+
+    <label class="photo-upload" for="carrierPhotoInput">
+      選擇載具照片
+    </label>
+
+    <input
+      class="photo-input"
+      id="carrierPhotoInput"
+      type="file"
+      accept="image/*"
+      onchange="handlePhoto(event,'carrier')"
+    >
+
+    <img
+      id="carrierPhotoPreview"
+      class="photo-preview"
+      alt="載具照片預覽"
+    >
+
+    <button
+      class="photo-remove"
+      id="carrierPhotoRemove"
+      onclick="removePhoto('carrier')"
+    >
+      刪除載具照片
+    </button>
+
+  </div>
+
+  <div class="note">
+    可以從 iPhone 照片圖庫選取照片。輸出時兩張照片會分開呈現，保留原始比例，不會裁切條碼。
+  </div>
+
+</section>
+
+<!-- 備註 -->
+<section class="section">
+
+  <div class="section-title">
+    <h2>05 / 備註與明細輸出</h2>
     <span>NOTES</span>
   </div>
 
@@ -595,7 +750,7 @@ footer{
   ></textarea>
 
   <div class="note">
-    輸入格式：第一行姓名、第二行電話、第三行起為其他備註。資料不會儲存到瀏覽器。
+    輸入格式：第一行姓名、第二行電話、第三行起為其他備註。資料不會寫入瀏覽器儲存空間。
   </div>
 
   <div class="export-buttons">
@@ -617,8 +772,9 @@ footer{
 
 </div>
 
-<!-- 隱藏的圖片排版區 -->
+<!-- 隱藏輸出區 -->
 <div id="exportArea">
+
   <div class="export-sheet">
 
     <div class="export-eyebrow">MOBILE CART · STORE TOOL</div>
@@ -628,6 +784,18 @@ footer{
     <div class="export-divider"></div>
 
     <div id="exportCustomer"></div>
+
+    <!-- 會員條碼照片 -->
+    <div id="exportMemberSection" class="export-photo-section" style="display:none">
+      <div class="export-photo-title">MEMBERSHIP BARCODE</div>
+      <img id="exportMemberPhoto" class="export-photo" alt="會員條碼">
+    </div>
+
+    <!-- 載具照片 -->
+    <div id="exportCarrierSection" class="export-photo-section" style="display:none">
+      <div class="export-photo-title">E-INVOICE CARRIER</div>
+      <img id="exportCarrierPhoto" class="export-photo" alt="電子發票載具">
+    </div>
 
     <div class="export-divider"></div>
 
@@ -657,10 +825,12 @@ footer{
     <div class="export-footer">MOBILE CART</div>
 
   </div>
+
 </div>
 
 <script>
 
+// 商品資料
 const products = [
   {
     ean:"4936968889332",
@@ -693,6 +863,12 @@ let scanner = null;
 let scanning = false;
 let lastValue = "";
 let lastAt = 0;
+
+// 照片只存在目前網頁記憶體
+const uploadedPhotos = {
+  member:null,
+  carrier:null
+};
 
 function money(value){
   return "NT$" + value.toLocaleString("en-US");
@@ -766,6 +942,7 @@ function renderSearch(){
 
   container.innerHTML = found.map(p => `
     <div class="product-result">
+
       <div class="product-info">
         <div class="product-name">${p.name}</div>
         <div class="product-code">${p.code} · ${p.ean}</div>
@@ -776,6 +953,7 @@ function renderSearch(){
         onclick="addToCart(findProduct('${p.ean}'))">
         加入
       </button>
+
     </div>
   `).join("");
 }
@@ -857,6 +1035,71 @@ function renderCart(){
 }
 
 
+// 照片上傳處理
+function handlePhoto(event,type){
+
+  const file = event.target.files[0];
+
+  if(!file) return;
+
+  if(!file.type.startsWith("image/")){
+    alert("請選擇圖片檔案。");
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e){
+
+    uploadedPhotos[type] = e.target.result;
+
+    const preview = document.getElementById(
+      type + "PhotoPreview"
+    );
+
+    const removeButton = document.getElementById(
+      type + "PhotoRemove"
+    );
+
+    preview.src = uploadedPhotos[type];
+    preview.style.display = "block";
+
+    removeButton.style.display = "block";
+  };
+
+  reader.onerror = function(){
+    alert("照片讀取失敗，請重新選擇。");
+  };
+
+  reader.readAsDataURL(file);
+}
+
+
+// 刪除照片
+function removePhoto(type){
+
+  uploadedPhotos[type] = null;
+
+  const input = document.getElementById(
+    type + "PhotoInput"
+  );
+
+  const preview = document.getElementById(
+    type + "PhotoPreview"
+  );
+
+  const removeButton = document.getElementById(
+    type + "PhotoRemove"
+  );
+
+  input.value = "";
+  preview.src = "";
+  preview.style.display = "none";
+  removeButton.style.display = "none";
+}
+
+
 // 清除備註
 function clearNotes(){
   document.getElementById("notesInput").value = "";
@@ -865,8 +1108,25 @@ function clearNotes(){
 }
 
 
-// 建立輸出圖片內容
-function prepareExport(){
+// 等待圖片載入
+function waitForImage(img){
+
+  return new Promise((resolve,reject)=>{
+
+    if(img.complete && img.naturalWidth > 0){
+      resolve();
+      return;
+    }
+
+    img.onload = resolve;
+    img.onerror = reject;
+
+  });
+}
+
+
+// 建立輸出內容
+async function prepareExport(){
 
   if(cart.length === 0){
     alert("購物車目前沒有商品，請先加入商品。");
@@ -875,7 +1135,9 @@ function prepareExport(){
 
   const raw = document.getElementById("notesInput").value.trim();
 
-  const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const lines = raw.split(/\r?\n/)
+    .map(s => s.trim())
+    .filter(Boolean);
 
   let name = "";
   let phone = "";
@@ -923,6 +1185,46 @@ function prepareExport(){
   addField("姓名",name);
   addField("電話",phone);
 
+
+  // 會員條碼照片
+  const memberSection = document.getElementById("exportMemberSection");
+  const memberImage = document.getElementById("exportMemberPhoto");
+
+  if(uploadedPhotos.member){
+
+    memberImage.src = uploadedPhotos.member;
+    memberSection.style.display = "block";
+
+    await waitForImage(memberImage);
+
+  }else{
+
+    memberSection.style.display = "none";
+    memberImage.removeAttribute("src");
+
+  }
+
+
+  // 載具照片
+  const carrierSection = document.getElementById("exportCarrierSection");
+  const carrierImage = document.getElementById("exportCarrierPhoto");
+
+  if(uploadedPhotos.carrier){
+
+    carrierImage.src = uploadedPhotos.carrier;
+    carrierSection.style.display = "block";
+
+    await waitForImage(carrierImage);
+
+  }else{
+
+    carrierSection.style.display = "none";
+    carrierImage.removeAttribute("src");
+
+  }
+
+
+  // 商品列表
   const tbody = document.getElementById("exportProducts");
   tbody.innerHTML = "";
 
@@ -972,13 +1274,17 @@ function prepareExport(){
   });
 
   document.getElementById("exportTotal").textContent = money(total);
+
   document.getElementById("exportCount").textContent =
     "商品總數：" + count + " 件";
 
+
+  // 其他備註
   const notesArea = document.getElementById("exportOtherNotes");
   notesArea.innerHTML = "";
 
   if(otherNotes.length > 0){
+
     const divider = document.createElement("div");
     divider.className = "export-divider";
 
@@ -1013,25 +1319,31 @@ async function exportOrder(){
   const status = document.getElementById("exportStatus");
   const button = document.getElementById("exportButton");
 
-  if(!prepareExport()) return;
-
-  if(!window.html2canvas){
-    status.textContent = "圖片程式載入失敗，請重新整理頁面。";
-    return;
-  }
+  if(button.disabled) return;
 
   button.disabled = true;
   button.textContent = "正在製作圖片……";
-  status.textContent = "正在整理購物明細，請稍候。";
+  status.textContent = "正在整理購物明細與照片，請稍候。";
 
   try{
+
+    const prepared = await prepareExport();
+
+    if(!prepared) return;
+
+    if(!window.html2canvas){
+      throw new Error("圖片程式載入失敗，請重新整理頁面。");
+    }
 
     const target = document.getElementById("exportArea");
 
     const canvas = await html2canvas(target,{
       scale:2,
       backgroundColor:"#f8f6f0",
-      useCORS:true
+      useCORS:true,
+      allowTaint:false,
+      imageTimeout:20000,
+      logging:false
     });
 
     const blob = await new Promise(resolve =>
@@ -1073,7 +1385,7 @@ async function exportOrder(){
       link.click();
       link.remove();
 
-      setTimeout(() => URL.revokeObjectURL(url),10000);
+      setTimeout(()=>URL.revokeObjectURL(url),10000);
 
       status.textContent =
         "圖片已產生，請確認是否已下載。";
