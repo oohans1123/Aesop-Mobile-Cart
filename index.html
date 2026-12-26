@@ -142,7 +142,7 @@ footer{text-align:center;padding:35px 20px;color:var(--muted);font:9px Arial,san
 <div id="carrierPhotoChoice" class="photo-choice"><button type="button" onclick="choosePhoto('carrier','crop')">使用裁切結果</button><button type="button" onclick="choosePhoto('carrier','original')">保留原圖</button></div>
 <button class="photo-remove" id="carrierPhotoRemove" onclick="removePhoto('carrier')">刪除載具照片</button>
 </div>
-<div class="note">上傳後會嘗試辨識並裁切條碼／QR Code，請先檢查預覽再選擇使用。辨識失敗時會保留原圖。輸出時兩張照片會分開呈現。</div>
+<div class="note">上傳後會嘗試辨識並裁切一維條碼，請先檢查預覽再選擇使用。辨識失敗時會保留原圖。輸出時兩張照片會分開呈現。</div>
 </section>
 
 <section class="section">
@@ -219,7 +219,7 @@ async function detectCodeBounds(src){
  const hints=new Map();
  hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[
-  ZXing.BarcodeFormat.QR_CODE,ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,
+  ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,
   ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E,ZXing.BarcodeFormat.CODE_128,
   ZXing.BarcodeFormat.CODE_39,ZXing.BarcodeFormat.ITF,ZXing.BarcodeFormat.CODABAR
  ]);
@@ -233,24 +233,30 @@ async function detectCodeBounds(src){
  }finally{try{reader.reset()}catch(e){}}
 }
 
-/* QR 保留四周白邊；一維條碼向下多留數字空間 */
+/* 一維條碼裁切：保留完整黑白線條與下方可讀數字 */
 async function cropDetectedCode(src,b){
  const im=await loadImage(src),w=im.naturalWidth,h=im.naturalHeight;
- const qr=b.format===ZXing.BarcodeFormat.QR_CODE;
- let l,t,r,bt;
- if(qr){
-  const side=Math.max(b.xMax-b.xMin,b.yMax-b.yMin),cx=(b.xMin+b.xMax)/2,cy=(b.yMin+b.yMax)/2;
-  const size=side*1.4;l=cx-size/2;r=cx+size/2;t=cy-size/2;bt=cy+size/2;
- }else{
-  const span=Math.max(1,b.xMax-b.xMin),cy=(b.yMin+b.yMax)/2;
-  l=b.xMin-Math.max(18,span*.07);r=b.xMax+Math.max(18,span*.07);
-  t=cy-Math.max(14,span*.10);bt=cy+Math.max(30,span*.27);
- }
- l=Math.max(0,Math.floor(l));t=Math.max(0,Math.floor(t));r=Math.min(w,Math.ceil(r));bt=Math.min(h,Math.ceil(bt));
- const cw=r-l,ch=bt-t;if(cw<20||ch<20)throw new Error("偵測範圍太小");
+ const span=Math.max(1,b.xMax-b.xMin),cy=(b.yMin+b.yMax)/2;
+
+ // 定位點通常落在條碼中段；上下預留較大的安全範圍，
+ // 下方額外加大，讓條碼下方的人眼辨識數字有機會完整保留。
+ const sidePad=Math.max(24,span*.10);
+ const topPad=Math.max(24,span*.22);
+ const bottomPad=Math.max(60,span*.42);
+
+ let l=b.xMin-sidePad,r=b.xMax+sidePad;
+ let t=cy-topPad,bt=cy+bottomPad;
+
+ l=Math.max(0,Math.floor(l));t=Math.max(0,Math.floor(t));
+ r=Math.min(w,Math.ceil(r));bt=Math.min(h,Math.ceil(bt));
+ const cw=r-l,ch=bt-t;
+ if(cw<20||ch<20)throw new Error("偵測範圍太小");
+
  const c=document.createElement("canvas");c.width=cw;c.height=ch;
- const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cw,ch);
- ctx.drawImage(im,l,t,cw,ch,0,0,cw,ch);return c.toDataURL("image/png");
+ const ctx=c.getContext("2d");
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,cw,ch);
+ ctx.drawImage(im,l,t,cw,ch,0,0,cw,ch);
+ return c.toDataURL("image/png");
 }
 
 async function handlePhoto(event,type){
@@ -265,9 +271,7 @@ async function handlePhoto(event,type){
   try{
    const bounds=await detectCodeBounds(src),cropped=await cropDetectedCode(src,bounds);
    uploadedPhotos[type].cropped=cropped;uploadedPhotos[type].selected=cropped;preview.src=cropped;choice.style.display="flex";
-   status.textContent=bounds.format===ZXing.BarcodeFormat.QR_CODE
-    ?"已辨識 QR Code。請確認三個定位方塊與四周白邊完整，再選擇使用。"
-    :"已辨識條碼。請確認黑白線條及下方數字完整，再選擇使用。";
+   status.textContent="已辨識一維條碼。請確認黑白線條及下方數字完整，再選擇使用；若有任何裁切不完整，請改用原圖。";
   }catch(err){
    uploadedPhotos[type].selected=src;preview.src=src;choice.style.display="flex";
    status.textContent="未能自動辨識或裁切，已保留原圖。你可以直接使用原圖。";
